@@ -64,6 +64,17 @@ public class OrderControllerTest {
     ;
   }
 
+  @Test
+  public void shouldRejectNonPositiveOrderId() {
+    given().
+            standaloneSetup(configureControllers(orderController)).
+    when().
+            get("/orders/0").
+    then().
+            statusCode(400)
+    ;
+  }
+
   private StandaloneMockMvcBuilder configureControllers(Object... controllers) {
     CommonJsonMapperInitializer.registerMoneyModule();
     MappingJackson2HttpMessageConverter converter = new MappingJackson2HttpMessageConverter(JSonMapper.objectMapper);
