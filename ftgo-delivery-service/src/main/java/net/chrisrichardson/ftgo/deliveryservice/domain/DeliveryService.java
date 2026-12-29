@@ -52,8 +52,9 @@ public class DeliveryService {
 
   public void cancelDelivery(long orderId) {
     Delivery delivery = deliveryRepository.findById(orderId).get();
+    Long assignedCourierId = delivery.getAssignedCourier();
     delivery.cancel();
-    Optional.ofNullable(delivery.getAssignedCourier())
+    Optional.ofNullable(assignedCourierId)
             .flatMap(courierRepository::findById)
             .ifPresent(courier -> courier.cancelDelivery(delivery.getId()));
   }
