@@ -8,8 +8,8 @@ import javax.persistence.CollectionTable;
 import javax.persistence.ElementCollection;
 import javax.persistence.Embeddable;
 import java.util.List;
-import java.util.Objects;
-import java.util.Optional;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 @Embeddable
 public class OrderLineItems {
@@ -49,16 +49,17 @@ public class OrderLineItems {
   }
 
   void updateLineItems(OrderRevision orderRevision) {
-    getLineItems().stream().forEach(li -> {
+    Map<String, Integer> revisedQuantities = orderRevision.getRevisedOrderLineItems()
+            .stream()
+            .collect(Collectors.toMap(RevisedOrderLineItem::getMenuItemId, RevisedOrderLineItem::getQuantity,
+                    (first, repeated) -> first));
 
-      Optional<Integer> revised = orderRevision.getRevisedOrderLineItems()
-              .stream()
-              .filter(item -> Objects.equals(li.getMenuItemId(), item.getMenuItemId()))
-              .map(RevisedOrderLineItem::getQuantity)
-              .findFirst();
-
-      li.setQuantity(revised.orElseThrow(() ->
-              new IllegalArgumentException(String.format("menu item id not found.", li.getMenuItemId()))));
+    getLineItems().forEach(li -> {
+      Integer revised = revisedQuantities.get(li.getMenuItemId());
+      if (revised == null) {
+        throw new IllegalArgumentException(String.format("menu item id not found: %s", li.getMenuItemId()));
+      }
+      li.setQuantity(revised);
     });
   }
 
